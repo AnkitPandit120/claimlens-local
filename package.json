@@ -1,0 +1,11 @@
+{
+  "name": "claimlens-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Split a post into claims, see what needs checking, and record the evidence. Runs in the browser with no API key.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test"
+  }
+}
