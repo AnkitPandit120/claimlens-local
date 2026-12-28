@@ -1,114 +1,99 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ClaimLens 是一個以證據為核心的資訊查核工具，協助拆解主張、標出警訊並整理來源。">
-  <title>ClaimLens｜查主張，看證據</title>
+  <meta name="description" content="Check a post before you share it. ClaimLens splits it into claims, points out what needs checking and helps you record the evidence.">
+  <title>ClaimLens | Check claims, follow the evidence</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#home" aria-label="ClaimLens 首頁"><span class="brand-mark">C</span><span>ClaimLens</span><small>證據查核室</small></a>
-    <nav aria-label="主要導覽">
-      <a class="active" href="#home">開始查核</a><a href="#history">歷史紀錄</a><a href="#about">關於</a>
+    <a class="brand" href="#home" aria-label="ClaimLens home"><span class="brand-mark">C</span><span>ClaimLens</span></a>
+    <nav aria-label="Main">
+      <a class="active" href="#home">Check a post</a><a href="#history">History</a><a href="#about">About</a>
     </nav>
-    <button class="icon-btn" id="themeBtn" aria-label="切換深色模式">◐</button>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch between light and dark">◐</button>
   </header>
 
   <main>
     <section id="home" class="view active-view">
       <div class="hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> EVIDENCE, NOT VERDICTS</p>
-          <h1>別急著相信。<br><em>先看看證據。</em></h1>
-          <p class="lede">把可疑貼文或新聞內容貼進來。ClaimLens 會拆出可查證的主張、標出該留意的地方，並帶你去找來源。證據由你加入，判斷也由你決定。</p>
-          <div class="trust-row"><span>不評斷人</span><span>不使用 AI 判定</span><span>文字留在你的瀏覽器</span></div>
+          <h1>Before you share it, <em>check the evidence.</em></h1>
+          <p class="lede">Paste a post or part of an article. ClaimLens splits it into claims, points out what needs checking and shows you where to look. You add the evidence, and you decide.</p>
+          <div class="trust-row"><span>No AI verdicts</span><span>No account</span><span>Your text stays in your browser</span></div>
         </div>
 
-        <div class="input-card" aria-labelledby="input-title">
-          <div class="card-index">01 / 輸入內容</div>
-          <label id="input-title" class="sr-only" for="claimInput">要查核的內容</label>
-          <textarea id="claimInput" rows="8" placeholder="例如：網路文章聲稱，某項政策將於 10 月 1 日生效，並影響 200 萬人……"></textarea>
-          <div class="input-meta"><span id="charCount">0 字</span><button class="text-btn" id="clearBtn">清除</button></div>
-          <label class="field-label" for="sourceUrl">原文網址（選填）</label>
+        <div class="input-card">
+          <label class="field-label" for="claimInput">Text to check</label>
+          <textarea id="claimInput" rows="8" placeholder="Example: A post says a new law takes effect on October 1 and will affect 2 million people."></textarea>
+          <div class="input-meta"><span id="charCount">0 characters</span><button class="text-btn" id="clearBtn">Clear</button></div>
+          <label class="field-label" for="sourceUrl">Link to the original post (optional)</label>
           <input class="field" id="sourceUrl" type="url" inputmode="url" placeholder="https://">
-          <button class="primary-btn" id="analyzeBtn"><span>開始分析</span><b>→</b></button>
-          <button class="example-btn" id="exampleBtn">沒有內容？試用示範案例 <span>↗</span></button>
-          <p class="privacy-note">分析在你的瀏覽器裡完成，不會上傳文字。點開查核網站的連結時，搜尋字詞會送到該網站。</p>
+          <button class="primary-btn" id="analyzeBtn"><span>Find the claims</span><b>→</b></button>
+          <button class="example-btn" id="exampleBtn">Nothing to check? Load the example</button>
+          <p class="privacy-note">Everything runs in your browser and your text is not uploaded. If you open a search link, your search words go to that site.</p>
         </div>
       </div>
 
       <section class="method" aria-labelledby="method-title">
-        <div><p class="eyebrow"><span></span> HOW IT WORKS</p><h2 id="method-title">從一句話，追到原始脈絡。</h2></div>
+        <div><h2 id="method-title">How it works</h2></div>
         <ol>
-          <li><b>01</b><div><strong>拆解主張</strong><p>找出可以獨立查證的事件、日期、數字與因果陳述。</p></div></li>
-          <li><b>02</b><div><strong>標出警訊</strong><p>指出來源不明、絕對說法等地方，並列出該確認的問題。</p></div></li>
-          <li><b>03</b><div><strong>尋找來源</strong><p>用現成的搜尋連結查事實查核網站、學術文獻與政府資料。</p></div></li>
-          <li><b>04</b><div><strong>形成報告</strong><p>加入你找到的來源，主張的狀態會跟著更新。</p></div></li>
+          <li><b>1</b><div><strong>Split the claims</strong><p>Each sentence that can be checked becomes its own claim.</p></div></li>
+          <li><b>2</b><div><strong>See the warning signs</strong><p>Unnamed sources, absolute wording and more, each with a question to answer.</p></div></li>
+          <li><b>3</b><div><strong>Look for sources</strong><p>Ready-made search links open fact-checkers, research and reference sites.</p></div></li>
+          <li><b>4</b><div><strong>Build the report</strong><p>Add the sources you find, and each claim's status updates.</p></div></li>
         </ol>
       </section>
     </section>
 
     <section id="report" class="view report-shell">
-      <div class="analysis-head"><button class="back-btn">← 新增查核</button><span class="mono">CLAIMLENS REPORT</span><button class="share-btn" id="copyBtn">複製報告文字</button></div>
-      <div class="report-title"><div><p class="eyebrow"><span></span> 查核筆記</p><h2 id="reportHeading">證據查核報告</h2><p id="reportDate"></p></div><div class="report-stamp">CL<br><small>已整理</small></div></div>
+      <div class="analysis-head"><button class="back-btn">← Check another post</button><button class="share-btn" id="copyBtn">Copy report</button></div>
+      <div class="report-title"><div><h2>Your report</h2><p id="reportDate"></p></div></div>
       <div class="summary-grid">
-        <div class="summary-main"><span>本次拆出</span><strong id="claimTotal">0</strong><small>項主張</small></div>
-        <div class="count score"><strong id="sourcedCount">0 / 0</strong><span>已附來源</span></div>
-        <div class="count supported"><strong id="supportedCount">0</strong><span>證據支持</span></div>
-        <div class="count misleading"><strong id="misleadingCount">0</strong><span>矛盾、過時或脈絡不全</span></div>
-        <div class="count unverified"><strong id="unverifiedCount">0</strong><span>尚無證據</span></div>
+        <div class="summary-main"><strong id="claimTotal">0</strong><span>Claims found</span></div>
+        <div class="count score"><strong id="sourcedCount">0 / 0</strong><span>Have a source</span></div>
+        <div class="count supported"><strong id="supportedCount">0</strong><span>Supported</span></div>
+        <div class="count misleading"><strong id="misleadingCount">0</strong><span>Contradicted, disputed, out of date or missing context</span></div>
+        <div class="count unverified"><strong id="unverifiedCount">0</strong><span>No evidence yet</span></div>
       </div>
-      <p class="basis-note">狀態只根據你加入的來源，不是系統的真偽判定。警訊代表值得查證，不代表內容是假的。</p>
+      <p class="basis-note">Each status comes only from the sources you add. A warning sign means "worth checking", not "false".</p>
       <div id="reportNotes"></div>
       <div id="claimsList"></div>
       <section class="mutation" id="mutationSection">
-        <div class="section-heading"><div><span class="section-no">02</span><div><p class="eyebrow">INFORMATION MUTATION</p><h3>資訊如何在轉述中改變</h3></div></div><span class="advanced-tag">來源脈絡</span></div>
+        <div class="section-heading"><h3>How a finding changes as it spreads</h3></div>
         <div class="mutation-flow">
-          <article><small>原始研究</small><p>「部分受試者在<strong>一項記憶測驗</strong>中有改善。」</p><span>限定範圍</span></article>
-          <div class="mutation-arrow"><b>↓</b><span>脈絡被移除</span></div>
-          <article><small>新聞轉述</small><p>「研究發現，這項方法能<strong>改善記憶力</strong>。」</p><span>確定性提高</span></article>
-          <div class="mutation-arrow"><b>↓</b><span>數字被加入</span></div>
-          <article class="alert"><small>社群貼文</small><p>「科學證實能讓記憶力<strong>提升 40%</strong>。」</p><span>來源未支持此數字</span></article>
+          <article><small>Original study</small><p>"Some participants improved on <strong>one memory test</strong>."</p><span>Limited finding</span></article>
+          <div class="mutation-arrow"><b>↓</b><span>Limits removed</span></div>
+          <article><small>News story</small><p>"Study finds this can <strong>improve memory</strong>."</p><span>Sounds more certain</span></article>
+          <div class="mutation-arrow"><b>↓</b><span>Number added</span></div>
+          <article class="alert"><small>Social post</small><p>"Science proves it <strong>improves memory by 40%</strong>."</p><span>No source for this number</span></article>
         </div>
       </section>
     </section>
 
     <section id="history" class="view simple-view">
-      <div class="simple-head"><div><p class="eyebrow"><span></span> HISTORY</p><h1>歷史紀錄</h1></div><p>最近 12 份報告，只儲存在這台裝置的瀏覽器。</p></div>
+      <div class="simple-head"><h1>History</h1><p>Your last 12 reports, saved only in this browser.</p></div>
       <div id="historyList" class="history-list"></div>
     </section>
 
     <section id="about" class="view simple-view about-view">
-      <p class="eyebrow"><span></span> ABOUT CLAIMLENS</p><h1>查核主張，<br>不是評斷人物。</h1>
-      <div class="about-grid"><p>ClaimLens 的目的不是替你決定「誰在說謊」，而是把散落的資訊整理成可檢視的證據路徑：原始主張是什麼、來源是否獨立、日期有沒有過期、數字是否少了重要條件。</p><blockquote>「我在網路上看到」<br><b>→「我知道它的證據從哪裡來。」</b></blockquote></div>
-      <section class="project-profile" aria-labelledby="project-profile-title">
-        <div class="section-heading profile-heading"><div><span class="section-no">01</span><div><p class="eyebrow">PROJECT PROFILE</p><h2 id="project-profile-title">作品資料</h2></div></div><span class="advanced-tag">公開試用中</span></div>
+      <h1>Check the claim, not the person.</h1>
+      <div class="about-grid"><p>Posts often sound certain, but rarely say where a claim came from or what was left out. ClaimLens does not tell you who is lying. It helps you trace the evidence: what was claimed, who said it, when, and what is missing.</p><blockquote>"I saw it online."<br><b>→ "I know where it came from."</b></blockquote></div>
+      <section class="project-profile">
         <div class="profile-grid">
-          <article class="profile-card profile-pain"><span class="profile-label">50 字內痛點定義</span><p>資訊爆量與轉述失真，使用者難以快速追溯來源，判斷主張是否有足夠證據。</p></article>
-          <article class="profile-card profile-concept"><span class="profile-label">300 字內創作理念</span><p>假新聞最棘手的地方，不只是內容真假，而是讀者往往看不到一句話從何而來、經過哪些轉述，又遺漏了什麼條件。ClaimLens 因此從「證據可追溯」出發：使用者貼上文字後，系統拆出可查證的主張，標出數字、日期、因果與來源不明等警訊，並提供事實查核網站的搜尋連結。使用者加入找到的來源，主張的狀態就會更新。每項結論都保留來源，不用神祕分數替使用者下判決。所有分析都在瀏覽器內完成，不需要帳號或 API 金鑰。</p></article>
-          <article class="profile-card"><span class="profile-label">大眾試用帳號</span><h3>無需註冊或登入</h3><p>開啟網頁就能使用，沒有次數限制。</p></article>
-          <article class="profile-card"><span class="profile-label">專案作品連結</span><h3>GitHub</h3><p><a class="project-link" href="https://github.com/steventeng2022/claimlens-local" target="_blank" rel="noopener noreferrer">claimlens-local ↗</a></p></article>
+          <article class="profile-card"><h2>What it can't do</h2><p>It matches wording, not meaning, so it misses some claims and flags some harmless sentences. It reads English text only, and it can't open a web page for you. Always read the original source before a decision that matters.</p></article>
+          <article class="profile-card"><h2>Open source</h2><p>Free to use, with no account and no limits. You can add a warning sign, fix a bug or read the code.</p><p><a class="project-link" href="https://github.com/steventeng2022/claimlens-local" target="_blank" rel="noopener noreferrer">View it on GitHub ↗</a></p></article>
         </div>
-      </section>
-      <section class="showcase-spec" aria-labelledby="showcase-title">
-        <div class="section-heading profile-heading"><div><span class="section-no">02</span><div><p class="eyebrow">HOW TO USE</p><h2 id="showcase-title">操作教學</h2></div></div></div>
-        <div class="asset-grid">
-          <article><span>STEP 01</span><strong>貼上查核內容</strong><p>把想查證的貼文、說法或新聞內容貼到首頁。</p></article>
-          <article><span>STEP 02</span><strong>開始分析</strong><p>按下「開始分析」，查看拆出的主張和每一項的警訊。</p></article>
-          <article><span>STEP 03</span><strong>尋找來源</strong><p>調整搜尋字詞，點開事實查核網站、學術搜尋或政府資料。</p></article>
-          <article><span>STEP 04</span><strong>加入來源</strong><p>記下來源支持還是反駁這項主張，再複製整份報告。</p></article>
-        </div>
-        <p class="asset-note">不確定要查什麼？回到首頁點選「試用示範案例」，不用準備內容也能先體驗完整查核流程。</p>
       </section>
     </section>
   </main>
 
-  <footer><div class="brand"><span class="brand-mark">C</span><span>ClaimLens</span></div><p>ClaimLens 用固定規則找出值得查證的地方，可能漏掉或誤判。做出重要決定前，請務必閱讀原始來源。</p><span>© 2026 ClaimLens</span></footer>
+  <footer><div class="brand"><span class="brand-mark">C</span><span>ClaimLens</span></div><p>ClaimLens uses fixed rules to find things worth checking. It can miss things or get them wrong.</p><span>© 2026 ClaimLens</span></footer>
   <div class="toast" id="toast" role="status"></div>
   <script src="rules.js"></script>
   <script src="engine.js"></script>

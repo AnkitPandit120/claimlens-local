@@ -5,53 +5,64 @@
   const { RULES, OPINION, HARD_SIGNS } = isNode ? require('./rules.js') : root.ClaimLensRules;
 
   const MAX_CLAIMS = 8;
-  const MIN_LENGTH = 5;
-  const MAX_KEYWORDS = 3;
+  const MIN_WORDS = 3;
+  const MAX_KEYWORDS = 4;
 
-  // Words that carry no topic, so they make poor search terms.
-  const STOPWORDS = new Set(('最新 最近 近日 日前 今天 昨天 今年 每天 即將 將於 研究 專家 醫師 醫生 學者 科學 科學家 網友 媒體 外媒 報導 調查 ' +
-    '證實 指出 顯示 發現 表示 認為 警告 建議 宣稱 聲稱 據說 聽說 網傳 社群 貼文 文章 網路 可以 能夠 已經 而且 並且 但是 因為 所以 如果 ' +
-    '所有 全部 任何 任何人 每個 一定 絕對 完全 有效 影響 導致 造成 提升 降低 增加 減少 改善 我們 你們 他們 這個 那個 這項 一項 某項 ' +
-    '沒有 不是 就是 還有 以及 對於 大家 趕快 轉發 分享 生效 超過 不到 至少').split(' '));
+  // Words that say little about the topic, so they make poor search terms.
+  const STOPWORDS = new Set(('a an the and or but nor so if then than that this these those there here it its he she they them their his her our your my we you i me us ' +
+    'is are was were be been being am do does did done has have had having will would can could should shall may might must not no yes ' +
+    'in on at to of for from by with without about into over under after before during since until between through as up down out off ' +
+    'all every everyone everybody everything always never nobody none any some many most more less least few much very really just only also even still already ' +
+    'new latest recent recently today yesterday breaking now soon week month year years day days time ' +
+    'study studies research researchers scientist scientists expert experts doctor doctors report reports according source sources article post news ' +
+    'say says said show shows showed shown prove proves proved proven find finds found confirm confirms confirmed claim claims claimed warn warns warned suggest suggests suggested reveal reveals revealed ' +
+    'cause causes caused causing lead leads led result results make makes made making prevent prevents improve improves improved boost boosts boosted reduce reduces reduced increase increases increased raise raises lower lowers ' +
+    'percent half double twice first best worst what when where which who whom whose why how because due thanks think believe feel heard people get gets got go goes went come comes came take takes took works dr mr mrs ms prof one two').split(' '));
 
   const SEARCH_SITES = [
-    { name: '台灣事實查核中心', url: q => `https://tfc-taiwan.org.tw/?s=${q}` },
-    { name: 'MyGoPen', url: q => `https://www.mygopen.com/search?q=${q}` },
-    { name: 'Cofacts 真的假的', url: q => `https://cofacts.tw/search?type=messages&q=${q}` },
-    { name: 'Google 事實查核', url: q => `https://toolbox.google.com/factcheck/explorer/search/${q}` },
-    { name: 'Google 學術搜尋', url: q => `https://scholar.google.com/scholar?q=${q}` },
-    { name: '政府網站', url: q => `https://www.google.com/search?q=${q}%20site%3Agov.tw` }
+    { name: 'Google Fact Check', url: q => `https://toolbox.google.com/factcheck/explorer/search/${q};hl=en` },
+    { name: 'Snopes', url: q => `https://www.snopes.com/search/?q=${q}` },
+    { name: 'Full Fact', url: q => `https://fullfact.org/search/?q=${q}` },
+    { name: 'Google Scholar', url: q => `https://scholar.google.com/scholar?hl=en&q=${q}` },
+    { name: 'Wikipedia', url: q => `https://en.wikipedia.org/w/index.php?search=${q}` }
   ];
 
   const RELATIONSHIPS = {
-    supports: '支持這項主張',
-    contradicts: '與主張矛盾',
-    context: '缺少重要脈絡',
-    outdated: '資訊已過時'
+    supports: 'Supports the claim',
+    contradicts: 'Contradicts the claim',
+    context: 'Adds missing context',
+    outdated: 'Shows it is out of date'
   };
 
+  // A full stop after these does not end the sentence.
+  const TITLE = /\b(?:Dr|Mr|Mrs|Ms|Prof|St|vs|Gen|Sen|Rep|Gov)\.$/;
+  // After these, the sentence goes on only if the next word starts in lower case or is a number.
+  const ABBREVIATION = /(?:\b(?:[A-Za-z]\.){2,}|\b(?:etc|approx|est|Inc|Ltd|Co|Corp|No|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec)\.)$/;
+
   function splitSentences(text) {
-    return text
-      .replace(/\r/g, '')
-      // Break after sentence-ending marks, keeping any closing quote with its sentence.
-      .replace(/([。！？!?；;]+[」』”"）)]*)/g, '$1\n')
-      // An English full stop only ends a sentence before a space, so 3.5 stays whole.
-      .replace(/(\.)\s+(?=\S)/g, '$1\n')
-      .split('\n')
-      .map(s => s.trim())
-      .filter(Boolean);
+    const sentences = [];
+    for (const line of text.split(/\r?\n/)) {
+      let current = '';
+      // A sentence ends at . ! or ? followed by a space, so 3.5 and example.com stay whole.
+      for (const piece of line.split(/(?<=[.!?]["”’')\]]*)\s+/)) {
+        const carriesOn = TITLE.test(current) || (ABBREVIATION.test(current) && /^[a-z\d]/.test(piece));
+        if (current && !carriesOn) { sentences.push(current); current = ''; }
+        current = current ? `${current} ${piece}` : piece;
+      }
+      sentences.push(current);
+    }
+    return sentences.map(sentence => sentence.trim()).filter(Boolean);
   }
 
   function cleanClaim(sentence) {
-    return sentence
-      .replace(/^[「『“"（(\s]+/, '')
-      .replace(/[」』”"）)。\s]+$/, '')
-      .trim();
+    const text = sentence.replace(/^[\s"“‘'(\[•*-]+/, '').replace(/[\s"”’')\]]+$/, '');
+    return ABBREVIATION.test(text) ? text : text.replace(/\.+$/, '');
   }
 
   function findFlags(text) {
+    const plain = text.replace(/[‘’]/g, "'");
     return RULES.filter(rule => {
-      const target = rule.ignore ? text.replace(rule.ignore, ' ') : text;
+      const target = rule.ignore ? plain.replace(rule.ignore, ' ') : plain;
       return rule.patterns.some(pattern => pattern.test(target));
     }).map(rule => rule.id);
   }
@@ -60,27 +71,32 @@
     return OPINION.test(text) && !flags.some(id => HARD_SIGNS.includes(id));
   }
 
+  function wordsIn(text) {
+    return text.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || [];
+  }
+
   function keywords(text) {
-    if (typeof Intl === 'undefined' || !Intl.Segmenter) return text.slice(0, 20);
-    const words = [...new Intl.Segmenter('zh-Hant', { granularity: 'word' }).segment(text)]
-      .filter(part => part.isWordLike)
-      .map(part => part.segment)
-      .filter(word => word.length > 1 && !/^\d+$/.test(word) && !STOPWORDS.has(word));
-    return [...new Set(words)].slice(0, MAX_KEYWORDS).join(' ') || text.slice(0, 20);
+    const seen = new Set();
+    const topic = wordsIn(text).filter(word => {
+      const key = word.toLowerCase();
+      if (key.length < 2 || /^\d+$/.test(key) || /['’]/.test(key) || STOPWORDS.has(key) || seen.has(key)) return false;
+      return seen.add(key);
+    });
+    return topic.slice(0, MAX_KEYWORDS).join(' ') || wordsIn(text).slice(0, 6).join(' ');
   }
 
   function extractClaims(text) {
     const seen = new Set();
     const candidates = splitSentences(text)
-      .filter(sentence => !/[？?][」』”"）)]*$/.test(sentence))
+      .filter(sentence => !/\?["”’')\]]*$/.test(sentence))
       .map(cleanClaim)
-      .filter(sentence => sentence.length >= MIN_LENGTH && !seen.has(sentence) && seen.add(sentence))
+      .filter(sentence => wordsIn(sentence).length >= MIN_WORDS && !seen.has(sentence) && seen.add(sentence))
       .map((sentence, order) => {
         const flags = findFlags(sentence);
         const weight = RULES.filter(rule => flags.includes(rule.id)).reduce((sum, rule) => sum + rule.weight, 0);
         return { order, weight, text: sentence, flags, opinion: isOpinion(sentence, flags), query: keywords(sentence), evidence: [] };
       });
-    // "Forward this now!" is pressure, not a claim. Report it, but don't ask for evidence.
+    // "Share this now!" is pressure, not a claim. Report it, but don't ask for evidence.
     const pressure = candidates.some(claim => claim.flags.includes('pressure'));
     const checkable = candidates.filter(claim => claim.flags.join() !== 'pressure');
     const kept = [...checkable]
@@ -92,14 +108,14 @@
   }
 
   function claimStatus(claim) {
-    if (claim.opinion) return { status: 'OPINION', label: '主觀意見' };
+    if (claim.opinion) return { status: 'OPINION', label: 'Opinion' };
     const found = new Set(claim.evidence.map(item => item.relationship));
-    if (!found.size) return { status: 'UNVERIFIED', label: '尚無證據' };
-    if (found.has('supports') && found.has('contradicts')) return { status: 'MISLEADING', label: '來源不一致' };
-    if (found.has('contradicts')) return { status: 'CONTRADICTED', label: '證據矛盾' };
-    if (found.has('context')) return { status: 'MISLEADING', label: '脈絡不全' };
-    if (found.has('supports')) return { status: 'SUPPORTED', label: '證據支持' };
-    return { status: 'OUTDATED', label: '資訊過時' };
+    if (!found.size) return { status: 'UNVERIFIED', label: 'No evidence yet' };
+    if (found.has('supports') && found.has('contradicts')) return { status: 'MISLEADING', label: 'Sources disagree' };
+    if (found.has('contradicts')) return { status: 'CONTRADICTED', label: 'Contradicted' };
+    if (found.has('context')) return { status: 'MISLEADING', label: 'Missing context' };
+    if (found.has('supports')) return { status: 'SUPPORTED', label: 'Supported' };
+    return { status: 'OUTDATED', label: 'Out of date' };
   }
 
   function searchLinks(query) {
@@ -116,17 +132,17 @@
   }
 
   function toMarkdown(report) {
-    const lines = ['# ClaimLens 查核筆記', ''];
-    if (report.sourceUrl) lines.push(`原文：${report.sourceUrl}`, '');
+    const lines = ['# ClaimLens report', ''];
+    if (report.sourceUrl) lines.push(`Original post: ${report.sourceUrl}`, '');
     report.claims.forEach((claim, index) => {
-      lines.push(`## ${index + 1}. ${claim.text}`, '', `狀態：${claimStatus(claim).label}`, '');
+      lines.push(`## ${index + 1}. ${claim.text}`, '', `Status: ${claimStatus(claim).label}`, '');
       for (const item of claim.evidence) {
         lines.push(`- [${RELATIONSHIPS[item.relationship]}] ${item.title}${item.url ? ` ${item.url}` : ''}`);
         if (item.excerpt) lines.push(`  ${item.excerpt}`);
       }
       if (claim.evidence.length) lines.push('');
     });
-    lines.push('狀態由查核者加入的來源決定，不代表絕對真偽。');
+    lines.push('Each status comes from the sources the reader added. It is not a verdict.');
     return lines.join('\n');
   }
 

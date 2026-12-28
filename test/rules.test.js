@@ -4,14 +4,38 @@ const { findFlags, RULES } = require('../engine.js');
 
 // For each rule: sentences that should show the sign, and sentences that should not.
 const CASES = {
-  number: { yes: ['記憶力提升 40%', '產量增加三倍', '影響兩萬人'], no: ['政策於 10 月 1 日生效', '這項政策已經取消'] },
-  'vague-source': { yes: ['最新研究已證實這件事', '專家警告不要食用', '網傳這家店要關門'], no: ['他正在讀研究所', '地球是平的'] },
-  cause: { yes: ['喝茶能讓人長壽', '這種食物會導致過敏'], no: ['這家店在台北'] },
-  date: { yes: ['政策於 10 月 1 日生效', '該法於 2024 年通過', '公告日期為 2026-05-01'], no: ['影響 200 萬人'] },
-  absolute: { yes: ['對所有人都安全', '絕對不會漲價'], no: ['多數人不受影響'] },
-  comparison: { yes: ['台灣最高的山', '台灣是全球第一的生產國', '今年比去年更熱'], no: ['這座山很高'] },
-  recency: { yes: ['最新規定如下', '政府日前宣布'], no: ['該法於 2024 年通過'] },
-  pressure: { yes: ['趕快告訴家人', '請轉發給朋友'], no: ['這家店在台北'] }
+  number: {
+    yes: ['Memory improved by 40%', 'Prices doubled', 'It affects 2 million people', 'The plan cost $5'],
+    no: ['The law starts on October 1', 'It opened in 2019', 'COVID-19 is a disease', 'Vitamin B12 is a vitamin']
+  },
+  'vague-source': {
+    yes: ['New research proves it works', 'Experts warn against it', 'According to health experts, it is safe', 'It is scientifically proven'],
+    no: ['She studies law', 'The Earth is flat', 'He wrote a report on Monday']
+  },
+  cause: {
+    yes: ['Turmeric cures cancer', 'Phones cause headaches', 'Tea makes you live longer'],
+    no: ['The shop is in Paris', 'She works at the clinic']
+  },
+  date: {
+    yes: ['The law starts on October 1', 'It opened in 2019', 'Published 2026-05-01', 'It ends 3 March 2027'],
+    no: ['It affects 2 million people', 'You may win a prize']
+  },
+  absolute: {
+    yes: ['It is safe for everyone', 'Prices will never rise', 'All vaccines are tested', 'It is 100% safe'],
+    no: ['Some people are affected', 'It was fine after all', 'They were not there at all']
+  },
+  comparison: {
+    yes: ['It is the largest economy in Europe', 'This is the most dangerous road', 'Tea is healthier than coffee', 'Unemployment hit a record high'],
+    no: ['The mountain is high', 'At least five people came', 'It cost more than 200 dollars']
+  },
+  recency: {
+    yes: ['The latest rules are strict', 'It was announced yesterday', 'A new study was published'],
+    no: ['It opened in 2019', 'She bought new shoes']
+  },
+  pressure: {
+    yes: ['Share this with your family', 'Read it before it gets deleted', "They don't want you to know", 'They don’t want you to know'],
+    no: ['The shop is in Paris', 'They share a house']
+  }
 };
 
 for (const rule of RULES) {

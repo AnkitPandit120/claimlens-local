@@ -8,57 +8,77 @@
 //   ignore    optional: text removed before matching, to avoid false hits
 //   weight    how strongly this sign suggests the sentence is worth checking
 (function (root) {
-  const DATE = /(?:民國\s*)?\d{1,4}\s*年(?:\s*\d{1,2}\s*月)?(?:\s*\d{1,2}\s*[日號])?|\d{1,2}\s*月(?:\s*\d{1,2}\s*[日號])?|\d{4}[\/-]\d{1,2}(?:[\/-]\d{1,2})?/;
+  const MONTH = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?';
+  const YEAR = '(?:19|20)\\d{2}';
+  const DATE = new RegExp([
+    `\\b${MONTH} \\d{1,2}(?:st|nd|rd|th)?\\b(?:,? ${YEAR}\\b)?`,
+    `\\b\\d{1,2}(?:st|nd|rd|th)?(?: of)? ${MONTH}(?: ${YEAR})?\\b`,
+    `\\b${MONTH} ${YEAR}\\b`,
+    `\\b(?:in|since|by|until|before|after|from|during) (?:${MONTH}|${YEAR})(?![\\w%]|,\\d| (?:people|cases|deaths))`,
+    `\\b${YEAR}-\\d{1,2}(?:-\\d{1,2})?\\b`,
+    '\\b\\d{1,2}/\\d{1,2}/\\d{2,4}\\b'
+  ].join('|'), 'gi');
 
   const RULES = [
     {
-      id: 'number', label: '具體數字', weight: 3,
-      ask: '這個數字出自哪裡？計算的對象、期間和基準是什麼？',
-      ignore: new RegExp(DATE.source, 'g'),
-      patterns: [/\d/, /百分之/, /[一二三四五六七八九十兩幾數]+\s*(?:成|倍|萬|億)/]
+      id: 'number', label: 'Specific number', weight: 3,
+      ask: 'Where does this number come from? What was counted, and over what period?',
+      // Dates have their own sign. Names such as COVID-19 and B12 are not amounts.
+      ignore: new RegExp(`${DATE.source}|\\b[a-z]+-?\\d+\\b`, 'gi'),
+      patterns: [/\d/, /\b(?:half|double[sd]?|triple[sd]?|twice|dozens|hundreds|thousands|millions|billions|percent)\b/i]
     },
     {
-      id: 'vague-source', label: '來源不明', weight: 3,
-      ask: '是哪一份研究、哪一位專家？找得到原始出處嗎？',
+      id: 'vague-source', label: 'Unnamed source', weight: 3,
+      ask: 'Which study or expert is this? Can you find the original?',
       patterns: [
-        /(?:研究|專家|科學家|醫師|醫生|學者|網友|外媒|媒體|報導|調查)[^，。]{0,6}(?:證實|指出|顯示|發現|表示|認為|警告|建議)/,
-        /科學證實|據說|聽說|有人說|網傳|消息人士/
+        /\b(?:stud(?:y|ies)|research(?:ers)?|scientists?|experts?|doctors?|reports?|insiders?)\b[^.,;]{0,20}\b(?:sa(?:y|ys|id)|show(?:s|ed|n)?|pro(?:ve|ves|ved|ven)|f(?:ind|inds|ound)|confirm(?:s|ed)?|claim(?:s|ed)?|warn(?:s|ed)?|suggest(?:s|ed)?|reveal(?:s|ed)?|agree[sd]?|discover(?:s|ed)?)\b/i,
+        /\baccording to (?:\w+ )?(?:experts|sources|studies|scientists|research|reports|doctors)\b/i,
+        /\b(?:scientifically proven|reportedly|allegedly|it is said|people are saying|I heard)\b/i
       ]
     },
     {
-      id: 'cause', label: '因果關係', weight: 2,
-      ask: '來源證明了因果，還是只觀察到兩件事同時出現？',
-      patterns: [/導致|造成|引發|引起|使得|[能會]讓|可以讓|降低|提升|改善|預防|治療|治癒|有效/]
+      id: 'cause', label: 'Cause and effect', weight: 2,
+      ask: 'Does the source show that one thing causes the other, or only that they happen together?',
+      patterns: [/\b(?:caus(?:es?|ed|ing)|leads? to|led to|results? in|resulted in|makes? (?:you|people|us|them)|prevent(?:s|ed)?|cure[sd]?|improve[sd]?|boost(?:s|ed)?|reduce[sd]?|increases|raises|lowers|triggers|kills|due to|because of|thanks to)\b/i]
     },
     {
-      id: 'date', label: '日期', weight: 2,
-      ask: '日期正確嗎？後來有沒有更新、延期或取消？',
-      patterns: [DATE]
+      id: 'date', label: 'Date', weight: 2,
+      ask: 'Is the date right? Has it been updated, delayed or cancelled since?',
+      patterns: [new RegExp(DATE.source, 'i')]
     },
     {
-      id: 'absolute', label: '絕對說法', weight: 2,
-      ask: '有沒有例外？來源是否真的涵蓋所有情況？',
-      patterns: [/所有|全部|每個人|任何人|一定|絕對|必定|百分之百|100\s*[%％]|完全|從來|永遠|唯一|根治|零風險/]
+      id: 'absolute', label: 'Absolute wording', weight: 2,
+      ask: 'Are there exceptions? Does the source really cover every case?',
+      patterns: [
+        /(?<!\b(?:after|at|over) )\ball\b(?! (?:right|over)\b)/i,
+        /\b(?:every|everyone|everybody|everything|always|never|nobody|no one|completely|totally|entirely|guaranteed?|the only|zero risk|risk-free|impossible)\b/i,
+        /\b100 ?(?:%|percent)/i
+      ]
     },
     {
-      id: 'comparison', label: '排名或比較', weight: 2,
-      ask: '和誰比較？用的是同一個標準和同一段期間嗎？',
-      patterns: [/最[高大多低少強快長]|全[球國台]第一|排名第|首度|史上|歷年/, /比[^，。]{1,12}(?:更|還要?|[高低多少])/]
+      id: 'comparison', label: 'Ranking or comparison', weight: 2,
+      ask: 'Compared with what? Is it the same measure over the same period?',
+      patterns: [
+        /\b(?:best|worst|biggest|largest|smallest|highest|lowest|fastest|slowest|safest|deadliest|greatest|richest|poorest|tallest|longest|strongest|cheapest)\b/i,
+        /(?<!\bat )\b(?:most|least) (?!people\b|of\b|\d)[a-z]+/i,
+        /\b(?:first ever|for the first time|record (?:high|low)|number one|no\. ?1)\b/i,
+        /\b(?:more|less|fewer) (?!than \d)[^.,;]{0,30}\bthan\b|\b[a-z]{2,}er than\b/i
+      ]
     },
     {
-      id: 'recency', label: '時間模糊', weight: 1,
-      ask: '「最新」或「最近」是指什麼時候？這是不是舊聞？',
-      patterns: [/最新|最近|近日|日前|昨[天日]|今[天日年]|剛剛|即將/]
+      id: 'recency', label: 'Vague timing', weight: 1,
+      ask: 'When was this, exactly? Could it be old news?',
+      patterns: [/\b(?:latest|recent(?:ly)?|just (?:announced|released|confirmed|banned|approved)|today|yesterday|tonight|breaking|coming soon|(?:this|last|next) (?:week|month|year)|last night|new (?:study|studies|research|report|evidence|law|laws|rules?))\b/i]
     },
     {
-      id: 'pressure', label: '催促轉傳', weight: 0,
-      ask: '內容在催你轉傳或製造緊張，先查完再分享。',
-      patterns: [/趕快|快轉|轉發|轉傳|分享出去|不轉不是|被刪|媒體不敢|緊急通知/]
+      id: 'pressure', label: 'Pressure to share', weight: 0,
+      ask: 'This pushes you to pass it on. Check it first.',
+      patterns: [/\b(?:share (?:this|it|now|before|widely)|forward this|pass (?:it|this) on|spread the word|repost|retweet|before (?:it gets|it's|it is|they) (?:deleted?|removed?|taken down|take it down)|(?:don't|do not) want you to (?:know|see)|media (?:won't|will not) (?:tell|show|report))\b/i]
     }
   ];
 
   // A sentence with one of these, and none of the signs in HARD_SIGNS, is treated as an opinion.
-  const OPINION = /我覺得|我認為|個人認為|我喜歡|我討厭|真的很|好看|好吃|好聽|太棒|應該要/;
+  const OPINION = /\b(?:I (?:think|feel|believe|like|love|hate|prefer|hope|wish)|in my (?:opinion|view)|should|beautiful|delicious|awesome|boring|ugly)\b/i;
   const HARD_SIGNS = ['number', 'vague-source', 'cause', 'date'];
 
   const api = { RULES, OPINION, HARD_SIGNS };

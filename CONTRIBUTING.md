@@ -1,29 +1,29 @@
-# 參與貢獻
+# Contributing
 
-**繁體中文** | [English](CONTRIBUTING.en.md)
+Issues and pull requests are welcome at [steventeng2022/claimlens-local](https://github.com/steventeng2022/claimlens-local). Please treat other contributors respectfully.
 
-歡迎在 [steventeng2022/claimlens-local](https://github.com/steventeng2022/claimlens-local) 提出 Issue 與 PR，可使用繁體中文或英文，請尊重其他參與者。
+## Workflow
 
-## 流程
+1. Fork the repository and create a focused branch.
+2. Open `index.html` in a browser. There is nothing to install or build.
+3. Make your change. Use `rules.js` for warning signs, `engine.js` for analysis, `app.js` for the page.
+4. Run `npm test` (Node.js 20 or later). Add a test when you change a rule or the engine.
+5. Open a pull request and say what you checked.
 
-1. Fork 並建立聚焦單一主題的分支。
-2. 用瀏覽器開啟 `index.html`，不必安裝或建置。
-3. 進行修改。`rules.js` 是警訊規則，`engine.js` 是分析引擎，`app.js` 是頁面。
-4. 執行 `npm test`（需要 Node.js 20 以上）。修改規則或引擎時請加上測試。
-5. 送出 PR，並說明你檢查了什麼。
+**Good first change:** add a warning sign. Put one entry in `rules.js` and its example sentences in `test/rules.test.js`.
 
-**適合第一次貢獻：**新增一種警訊。在 `rules.js` 加一筆規則，並在 `test/rules.test.js` 加上例句。
+For page changes, also check the example, adding and removing a source, saved reports, and light and dark themes.
 
-修改頁面時，也請檢查示範案例、加入與移除來源、歷史紀錄，以及明暗主題。
+Keep two promises: the page sends no text to a server, and it never decides on its own whether a claim is true.
 
-請維持兩項原則：頁面不把文字送到伺服器，也不自行判定主張的真假。
+## Issues and pull requests
 
-## Issue 與 PR
+Include reproduction steps, expected and actual behavior, environment details, and redacted errors. Explain what changed and why. Update the README if your change affects it.
 
-附上重現步驟、預期與實際結果、環境及已移除敏感資訊的錯誤訊息，說明修改內容與原因。受影響文件請同步兩種語言，或明確指出待翻譯處。
+Do not include personal information or private posts in code, tests or issues. Make up example sentences instead.
 
-勿提交真實金鑰、環境檔、資料庫匯出、私人報告、個人識別資訊或請求紀錄。測試使用合成資料與佔位值，勿在 Issue 貼上 secret。新增依賴需註明授權，不宣稱未經量測的證據準確率或測試覆蓋率。
+New dependencies must include their license information. Do not claim evidence accuracy or test coverage that has not been measured.
 
-## 授權
+## License
 
-僅提交你有權提供的內容。除非明確另行說明並經維護者同意，原創貢獻採用專案的 [MIT License](LICENSE)；第三方內容維持自身條款。
+Submit only content you have the right to contribute. Unless explicitly stated otherwise and agreed by the maintainer, original contributions use the project's [MIT License](LICENSE). Third-party materials keep their own terms.

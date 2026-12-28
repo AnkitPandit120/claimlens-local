@@ -7,20 +7,20 @@ const HISTORY_KEY = 'claimlens-local-history';
 const THEME_KEY = 'claimlens-local-theme';
 const HISTORY_LIMIT = 12;
 
-const DEMO_TEXT = '社群貼文宣稱：「最新研究已證實，每天喝兩杯咖啡能讓記憶力提升 40%，而且對所有年齡層都有效。」';
+const DEMO_TEXT = 'New research proves that two cups of coffee a day improve memory by 40%, and it works for people of every age!';
 const DEMO_CLAIMS = [
   {
-    text: '最新研究已證實，每天喝兩杯咖啡能讓記憶力提升 40%', flags: ['number', 'vague-source', 'cause', 'recency'], query: '咖啡 記憶力',
+    text: 'New research proves that two cups of coffee a day improve memory by 40%', flags: ['number', 'vague-source', 'cause', 'recency'], query: 'coffee memory',
     evidence: [
-      { title: '示範：原始研究摘要', relationship: 'context', excerpt: '研究僅指出部分受試者在一項記憶測驗中出現改善，沒有報告 40% 的整體提升。' },
-      { title: '示範：大學新聞稿', relationship: 'context', excerpt: '新聞稿使用「可能有助於」的語氣，並提醒結果仍需更多研究。' }
+      { title: 'Example: original study', relationship: 'context', excerpt: 'Some participants improved on one memory test. The study does not report a 40% overall improvement.' },
+      { title: 'Example: university press release', relationship: 'context', excerpt: 'It says coffee "may help" and that more research is needed.' }
     ]
   },
   {
-    text: '有研究探討咖啡與記憶力的關係', flags: [], query: '咖啡 記憶力 研究',
-    evidence: [{ title: '示範：研究發表頁面', relationship: 'supports', excerpt: '研究確實已發表，研究對象與測量方式有明確限制。' }]
+    text: 'A study looked at coffee and memory', flags: [], query: 'coffee memory study',
+    evidence: [{ title: 'Example: journal page', relationship: 'supports', excerpt: 'The study was published. It describes clear limits on who took part and what was measured.' }]
   },
-  { text: '喝咖啡對所有年齡層都有效', flags: ['cause', 'absolute'], query: '咖啡 年齡層', evidence: [] }
+  { text: 'It works for people of every age', flags: ['absolute'], query: 'coffee memory age', evidence: [] }
 ];
 
 let current = null;
@@ -70,12 +70,12 @@ function route(id) {
 
 function evidenceHTML(item, index) {
   const link = item.url
-    ? `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">開啟原始來源 ↗</a>`
-    : `<span class="source-type">${current.isDemo ? '示意來源，沒有連結' : '沒有連結'}</span>`;
+    ? `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">Open source ↗</a>`
+    : `<span class="source-type">${current.isDemo ? 'Example source, no link' : 'No link'}</span>`;
   return `<article class="evidence-card">
     <header><h4>${escapeHTML(item.title)}</h4><span class="source-type">${RELATIONSHIPS[item.relationship]}</span></header>
     ${item.excerpt ? `<p>${escapeHTML(item.excerpt)}</p>` : ''}
-    <div class="evidence-foot">${link}<button class="remove-source" type="button" data-action="remove-source" data-source="${index}">移除來源</button></div>
+    <div class="evidence-foot">${link}<button class="remove-source" type="button" data-action="remove-source" data-source="${index}">Remove source</button></div>
   </article>`;
 }
 
@@ -85,9 +85,9 @@ function linksHTML(query) {
 
 function toolsHTML(claim, index) {
   const checks = RULES.filter(rule => claim.flags.includes(rule.id));
-  return `${checks.length ? `<div class="evidence-label">要確認的事</div><ul class="checks">${checks.map(rule => `<li><strong>${rule.label}</strong><span>${rule.ask}</span></li>`).join('')}</ul>` : ''}
+  return `${checks.length ? `<div class="evidence-label">What to check</div><ul class="checks">${checks.map(rule => `<li><strong>${rule.label}</strong><span>${rule.ask}</span></li>`).join('')}</ul>` : ''}
     <div class="search-row">
-      <label class="field-label" for="query-${index}">搜尋字詞</label>
+      <label class="field-label" for="query-${index}">Search words</label>
       <input class="field" id="query-${index}" data-query value="${escapeHTML(claim.query)}">
       <div class="search-links">${linksHTML(claim.query)}</div>
     </div>`;
@@ -95,18 +95,18 @@ function toolsHTML(claim, index) {
 
 function formHTML(claim, index) {
   const options = Object.entries(RELATIONSHIPS).map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
-  return `<details class="add-source"><summary>加入來源</summary>
+  return `<details class="add-source"><summary>Add a source</summary>
       <form novalidate>
-        <div><label class="field-label" for="title-${index}">來源名稱</label><input class="field" id="title-${index}" name="title" maxlength="200"></div>
-        <div><label class="field-label" for="url-${index}">來源網址</label><input class="field" id="url-${index}" name="url" type="url" inputmode="url" placeholder="https://"></div>
-        <div class="wide"><label class="field-label" for="rel-${index}">這個來源</label><select class="field" id="rel-${index}" name="relationship">${options}</select></div>
-        <div class="wide"><label class="field-label" for="note-${index}">重點摘要（選填）</label><input class="field" id="note-${index}" name="excerpt" maxlength="500"></div>
-        <button class="primary-btn" type="submit">加入來源</button>
+        <div><label class="field-label" for="title-${index}">Source name</label><input class="field" id="title-${index}" name="title" maxlength="200"></div>
+        <div><label class="field-label" for="url-${index}">Source link</label><input class="field" id="url-${index}" name="url" type="url" inputmode="url" placeholder="https://"></div>
+        <div class="wide"><label class="field-label" for="rel-${index}">This source</label><select class="field" id="rel-${index}" name="relationship">${options}</select></div>
+        <div class="wide"><label class="field-label" for="note-${index}">Key point (optional)</label><input class="field" id="note-${index}" name="excerpt" maxlength="500"></div>
+        <button class="primary-btn" type="submit">Add source</button>
       </form>
     </details>
     <div class="claim-actions">
-      <button class="text-btn" type="button" data-action="toggle-opinion">${claim.opinion ? '改為可查證的主張' : '標為主觀意見'}</button>
-      <button class="text-btn" type="button" data-action="remove-claim">移除這項主張</button>
+      <button class="text-btn" type="button" data-action="toggle-opinion">${claim.opinion ? 'Mark as a claim' : 'Mark as opinion'}</button>
+      <button class="text-btn" type="button" data-action="remove-claim">Remove claim</button>
     </div>`;
 }
 
@@ -115,11 +115,11 @@ function claimHTML(claim, index) {
   const tone = { SUPPORTED: 'supported', CONTRADICTED: 'contradicted', UNVERIFIED: 'unverified', OPINION: 'opinion' }[status] || 'misleading';
   const showEvidence = !claim.opinion || claim.evidence.length;
   return `<article class="claim-card" data-claim="${index}">
-    <div class="claim-top"><span class="claim-num">主張 ${String(index + 1).padStart(2, '0')}</span><h3>「${escapeHTML(claim.text)}」</h3><span class="status ${tone}">${escapeHTML(label)}</span></div>
+    <div class="claim-top"><span class="claim-num">Claim ${index + 1}</span><h3>${escapeHTML(claim.text)}</h3><span class="status ${tone}">${escapeHTML(label)}</span></div>
     <div class="claim-body">
       ${!claim.opinion ? toolsHTML(claim, index) : ''}
-      ${showEvidence ? `<div class="evidence-label">來源 · ${claim.evidence.length}</div>
-      ${claim.evidence.length ? `<div class="evidence-grid">${claim.evidence.map((item, i) => evidenceHTML(item, i)).join('')}</div>` : '<p class="no-evidence">還沒有來源。找到後加進來，狀態就會更新。</p>'}` : '<p class="no-evidence">意見不需要證據，所以不列入查核。</p>'}
+      ${showEvidence ? `<div class="evidence-label">Sources (${claim.evidence.length})</div>
+      ${claim.evidence.length ? `<div class="evidence-grid">${claim.evidence.map((item, i) => evidenceHTML(item, i)).join('')}</div>` : '<p class="no-evidence">No sources yet. Add one and the status will update.</p>'}` : `<p class="no-evidence">Opinions don't need evidence, so this one isn't counted.</p>`}
       ${formHTML(claim, index)}
     </div>
   </article>`;
@@ -129,7 +129,7 @@ function renderReport() {
   const { claims } = current;
   const counts = countStatuses(claims);
   const checkable = claims.filter(claim => claimStatus(claim).status !== 'OPINION');
-  $('#reportDate').textContent = `建立時間：${new Intl.DateTimeFormat('zh-TW', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(current.date))}`;
+  $('#reportDate').textContent = `Created ${new Intl.DateTimeFormat('en', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(current.date))}`;
   $('#claimTotal').textContent = claims.length;
   $('#sourcedCount').textContent = `${checkable.filter(claim => claim.evidence.length).length} / ${checkable.length}`;
   $('#supportedCount').textContent = counts.supported;
@@ -137,13 +137,13 @@ function renderReport() {
   $('#unverifiedCount').textContent = counts.unverified;
 
   const notes = [];
-  if (current.isDemo) notes.push('這是示範報告。來源是虛構的，只用來展示操作方式。');
-  if (current.pressure) notes.push('原文在催促讀者轉傳。先查完，再決定要不要分享。');
-  if (current.skipped) notes.push(`內容較長，另有 ${current.skipped} 句未列出。可以分段貼上再分析。`);
+  if (current.isDemo) notes.push('This is an example. The sources are made up to show how a report works.');
+  if (current.pressure) notes.push('This post pushes you to share it. Check it first.');
+  if (current.skipped) notes.push(`This is a long text, so ${current.skipped} more ${current.skipped === 1 ? 'sentence is' : 'sentences are'} not listed. Paste it in parts to see the rest.`);
   $('#reportNotes').innerHTML = notes.map(note => `<div class="demo-flag">${note}</div>`).join('')
-    + (current.sourceUrl ? `<div class="demo-flag">原文：<a href="${escapeHTML(current.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(current.sourceUrl)}</a></div>` : '');
+    + (current.sourceUrl ? `<div class="demo-flag">Original post: <a href="${escapeHTML(current.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(current.sourceUrl)}</a></div>` : '');
 
-  $('#claimsList').innerHTML = claims.length ? claims.map(claimHTML).join('') : '<div class="empty">這份報告沒有主張了。</div>';
+  $('#claimsList').innerHTML = claims.length ? claims.map(claimHTML).join('') : '<div class="empty">There are no claims left in this report.</div>';
   $('#mutationSection').style.display = current.isDemo ? 'block' : 'none';
 }
 
@@ -165,9 +165,9 @@ function renderHistory() {
     ? reports.map(report => {
       const checkable = report.claims.filter(claim => claimStatus(claim).status !== 'OPINION');
       const sourced = checkable.filter(claim => claim.evidence.length).length;
-      return `<button class="history-card" data-id="${escapeHTML(report.id)}"><h3>${escapeHTML(report.title)}</h3><p>${new Date(report.date).toLocaleString('zh-TW')} · ${report.claims.length} 項主張</p><span>已附來源 ${sourced} / ${checkable.length}</span></button>`;
+      return `<button class="history-card" data-id="${escapeHTML(report.id)}"><h3>${escapeHTML(report.title)}</h3><p>${new Date(report.date).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })} · ${report.claims.length} ${report.claims.length === 1 ? 'claim' : 'claims'}</p><span>${sourced} of ${checkable.length} have a source</span></button>`;
     }).join('')
-    : '<div class="empty">還沒有查核紀錄。完成第一次分析後，報告會出現在這裡。</div>';
+    : '<div class="empty">No reports yet. Check a post and it will show up here.</div>';
 }
 
 // ---------- Actions ----------
@@ -175,13 +175,13 @@ function renderHistory() {
 function analyze() {
   const text = $('#claimInput').value.trim();
   const sourceUrl = $('#sourceUrl').value.trim();
-  if (!text) { showToast('請先貼上要查核的文字'); $('#claimInput').focus(); return; }
-  if (webAddress(text) && !/\s/.test(text)) { showToast('無法讀取網址內容，請貼上文章裡的文字'); $('#claimInput').focus(); return; }
-  if (sourceUrl && !webAddress(sourceUrl)) { showToast('原文網址要以 http:// 或 https:// 開頭'); $('#sourceUrl').focus(); return; }
+  if (!text) { showToast('Paste some text first'); $('#claimInput').focus(); return; }
+  if (webAddress(text) && !/\s/.test(text)) { showToast("ClaimLens can't open links. Paste the text of the post."); $('#claimInput').focus(); return; }
+  if (sourceUrl && !webAddress(sourceUrl)) { showToast('The link must start with http:// or https://'); $('#sourceUrl').focus(); return; }
 
   const isDemo = text === DEMO_TEXT;
   const result = isDemo ? { claims: structuredClone(DEMO_CLAIMS), skipped: 0, pressure: false } : extractClaims(text);
-  if (!result.claims.length) { showToast('找不到可查證的主張，請貼上完整的句子'); return; }
+  if (!result.claims.length) { showToast('No claims found. Paste at least one full sentence.'); return; }
 
   const report = { id: Date.now().toString(36), title: text.slice(0, 80), date: new Date().toISOString(), sourceUrl: webAddress(sourceUrl), isDemo, ...result };
   saveReport(report);
@@ -189,7 +189,7 @@ function analyze() {
 }
 
 $('#analyzeBtn').addEventListener('click', analyze);
-$('#claimInput').addEventListener('input', event => { $('#charCount').textContent = `${event.target.value.length.toLocaleString()} 字`; });
+$('#claimInput').addEventListener('input', event => { $('#charCount').textContent = `${event.target.value.length.toLocaleString('en')} characters`; });
 
 function setInput(text) {
   $('#claimInput').value = text;
@@ -198,7 +198,7 @@ function setInput(text) {
   $('#claimInput').focus();
 }
 $('#clearBtn').addEventListener('click', () => setInput(''));
-$('#exampleBtn').addEventListener('click', () => { setInput(DEMO_TEXT); showToast('已載入示範案例'); });
+$('#exampleBtn').addEventListener('click', () => { setInput(DEMO_TEXT); showToast('Example loaded'); });
 
 $('#claimsList').addEventListener('input', event => {
   if (!event.target.matches('[data-query]')) return;
@@ -214,12 +214,12 @@ $('#claimsList').addEventListener('submit', event => {
   const data = Object.fromEntries(new FormData(event.target));
   const title = data.title.trim();
   const url = webAddress(data.url);
-  if (data.url.trim() && !url) { showToast('來源網址要以 http:// 或 https:// 開頭'); event.target.url.focus(); return; }
-  if (!title && !url) { showToast('請填寫來源名稱或網址'); event.target.title.focus(); return; }
+  if (data.url.trim() && !url) { showToast('The source link must start with http:// or https://'); event.target.url.focus(); return; }
+  if (!title && !url) { showToast('Enter a source name or link'); event.target.title.focus(); return; }
   current.claims[index].evidence.push({ title: title || new URL(url).hostname, url, relationship: data.relationship, excerpt: data.excerpt.trim() });
   updateReport();
   $(`[data-claim="${index}"] summary`).focus();
-  showToast('已加入來源');
+  showToast('Source added');
 });
 
 $('#claimsList').addEventListener('click', event => {
@@ -240,8 +240,8 @@ $('#historyList').addEventListener('click', event => {
 });
 
 $('#copyBtn').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(toMarkdown(current)); showToast('已複製報告文字'); }
-  catch { showToast('瀏覽器不允許複製，請改用手動選取'); }
+  try { await navigator.clipboard.writeText(toMarkdown(current)); showToast('Report copied'); }
+  catch { showToast('Your browser blocked copying. Select the text instead.'); }
 });
 
 $$('.back-btn').forEach(button => button.addEventListener('click', () => route('home')));

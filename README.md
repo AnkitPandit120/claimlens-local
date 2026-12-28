@@ -2,62 +2,61 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**繁體中文** | [English](README.en.md)
+**Check claims. Follow the evidence.**
 
-**查主張，看證據。**
+**[Open the live demo](https://steventeng2022.github.io/claimlens-local/)**
 
-**[開啟線上示範](https://steventeng2022.github.io/claimlens-local/)**
+ClaimLens helps you check a post or article before you share it. Paste the text and it splits it into claims, points out what needs checking, and links you to fact-checkers. You add the sources you find, and it builds a report.
 
-ClaimLens 幫你在分享貼文或文章之前先查一查。貼上文字，它會拆出主張、指出該確認的地方，並帶你到事實查核網站。你加入找到的來源，它就整理成報告。
+It runs entirely in your browser. There is no API key, account, server or AI model, and your text is not uploaded.
 
-全部在瀏覽器內執行，不需要 API 金鑰、帳號、伺服器或 AI 模型，也不會上傳你的文字。
+It is based on [ClaimLens](https://github.com/steventeng2022/claimlens), a Traditional Chinese app that uses the OpenAI API to search for evidence.
 
-這是 [ClaimLens](https://github.com/steventeng2022/claimlens) 的無 API 版本；原版使用 OpenAI API 搜尋證據。
+## What it does
 
-## 功能
+- Splits text into up to eight claims and sets opinions aside.
+- Flags eight warning signs, such as unnamed sources, absolute wording and cause-and-effect claims, each with a question to answer.
+- Suggests search words and links to Google Fact Check, Snopes, Full Fact, Google Scholar and Wikipedia.
+- Sets each claim's status from the sources you add: supported, contradicted, sources disagree, missing context, out of date or no evidence yet.
+- Copies the report as Markdown and keeps the last 12 reports in the browser.
 
-- 把文字拆成最多八項主張，並把主觀意見分開。
-- 標出八種警訊，例如來源不明、絕對說法、因果關係，每一種都附上該確認的問題。
-- 建議搜尋字詞，並連到台灣事實查核中心、MyGoPen、Cofacts、Google 事實查核、Google 學術搜尋與政府網站。
-- 依你加入的來源決定主張狀態：證據支持、證據矛盾、脈絡不全、資訊過時或尚無證據。
-- 可把報告複製成 Markdown，瀏覽器會保留最近 12 份。
+ClaimLens does not decide what is true. A warning sign means "worth checking", not "false".
 
-ClaimLens 不判定真假。警訊代表「值得查證」，不代表「這是假的」。
+## Quick start
 
-## 開始使用
+Open `index.html` in a browser. There is nothing to install or build. Load the example to see how a report looks.
 
-用瀏覽器開啟 `index.html` 即可，不必安裝或建置。點選示範案例可以看到完整報告。
-
-執行測試需要 Node.js 20 以上：
+To run the tests, use Node.js 20 or later:
 
 ```bash
 npm test
 ```
 
-## 運作方式
+## How it works
 
-| 檔案 | 用途 |
+| File | Job |
 | --- | --- |
-| `rules.js` | 警訊規則，以清單撰寫，方便新增 |
-| `engine.js` | 拆句、套用規則、計算狀態與搜尋連結，不含頁面程式 |
-| `app.js` | 頁面：顯示、表單與儲存的報告 |
-| `test/` | 規則與分析引擎的測試 |
+| `rules.js` | The warning signs, written as a list that is easy to add to |
+| `engine.js` | Splits text, applies the rules, works out statuses and search links. No page code. |
+| `app.js` | The page: rendering, forms and saved reports |
+| `test/` | Tests for the rules and the engine |
 
-**新增警訊：**在 `rules.js` 加一筆規則，並在 `test/rules.test.js` 加上例句。規則沒有例句時，測試會失敗。
+**To add a warning sign,** add one entry to `rules.js` and its example sentences to `test/rules.test.js`. The tests fail if a rule has no examples.
 
-## 限制
+## Limits
 
-- 規則比對的是用詞，不是語意，會漏掉一些主張，也會標到無害的句子。準確率尚未量測。
-- 無法從網址讀取網頁內容，請直接貼上文字。
-- 點開搜尋連結時，搜尋字詞會送到該網站。頁面也會從 Google Fonts 載入字型。
-- 報告只存在同一個瀏覽器裡。
+- The rules match wording, not meaning. They miss some claims and flag some harmless sentences. Accuracy has not been measured.
+- It reads English text only.
+- It cannot read a web page from its address. Paste the text instead.
+- Opening a search link sends the search words to that site. The page also loads fonts from Google Fonts.
+- Reports are saved in one browser only.
 
-## 參與貢獻
+## Contributing
 
-歡迎回報問題、改善文件與提交 PR，詳見 [CONTRIBUTING.md](CONTRIBUTING.md)。
+Bug reports, documentation improvements, and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## 授權
+## License
 
-原創程式碼與文件採用 [MIT License](LICENSE)，© 2026 steventeng2022。散布時保留版權與授權聲明。
+Original project code and documentation are available under the [MIT License](LICENSE), copyright © 2026 steventeng2022. Keep the copyright and license notices when redistributing.
 
-字型與連結的來源維持各自的授權與條款。
+Fonts and linked sources keep their own licenses and terms.
