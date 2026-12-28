@@ -6,6 +6,8 @@
 
 **Check claims. Follow the evidence.**
 
+**[Open the live demo](https://steventeng2022.github.io/claimlens-local/)**
+
 ClaimLens helps you check a post or article before you share it. Paste the text and it splits it into claims, points out what needs checking, and links you to fact-checkers. You add the sources you find, and it builds a report.
 
 It runs entirely in your browser. There is no API key, account, server or AI model, and your text is not uploaded.
