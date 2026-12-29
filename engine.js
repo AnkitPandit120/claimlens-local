@@ -42,7 +42,7 @@
   const NAME_INITIAL = /(?:^|(?:\p{Lu}[\p{L}'’-]+|\p{Lu}\.)\s)\p{Lu}\.$/u;
 
   // These labels end in a letter that looks like a name initial.
-  const LETTER_LABEL = /\b(?:vitamin|hepatitis|world war)\s+[A-Z]\.$/i;
+  const LETTER_LABEL = /\b(?:vitamin|hepatitis|influenza|flu|strep|world war|type|group|grade|class|plan|team|phase|stage|part|section|appendix)\s+[A-Z]\.$/i;
 
   function splitSentences(text) {
     const sentences = [];
