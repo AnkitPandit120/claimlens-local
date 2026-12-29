@@ -41,6 +41,9 @@
   // Keep initials at the start or after a name with the capitalized word that follows.
   const NAME_INITIAL = /(?:^|(?:\p{Lu}[\p{L}'’-]+|\p{Lu}\.)\s)\p{Lu}\.$/u;
 
+  // These labels end in a letter that looks like a name initial.
+  const LETTER_LABEL = /\b(?:vitamin|hepatitis|world war)\s+[A-Z]\.$/i;
+
   function splitSentences(text) {
     const sentences = [];
     for (const line of text.split(/\r?\n/)) {
@@ -49,7 +52,7 @@
       for (const piece of line.split(/(?<=[.!?]["”’')\]]*)\s+/)) {
         const carriesOn = TITLE.test(current) ||
           (ABBREVIATION.test(current) && /^[a-z\d]/.test(piece)) ||
-          (NAME_INITIAL.test(current) && /^\p{Lu}/u.test(piece));
+          (NAME_INITIAL.test(current) && !LETTER_LABEL.test(current) && /^\p{Lu}/u.test(piece));
         if (current && !carriesOn) { sentences.push(current); current = ''; }
         current = current ? `${current} ${piece}` : piece;
       }

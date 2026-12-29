@@ -16,6 +16,12 @@ test('abbreviations do not end a sentence', () => {
   assert.deepEqual(splitSentences('She lives in the U.S. The house is big.'), ['She lives in the U.S.', 'The house is big.']);
 });
 
+test('splits after capitalized vitamin, disease type, and war labels', () => {
+  assert.deepEqual(splitSentences('She takes Vitamin C. It helps with colds.'), ['She takes Vitamin C.', 'It helps with colds.']);
+  assert.deepEqual(splitSentences('He caught Hepatitis B. The virus spread.'), ['He caught Hepatitis B.', 'The virus spread.']);
+  assert.deepEqual(splitSentences('It began after World War I. Many countries joined.'), ['It began after World War I.', 'Many countries joined.']);
+});
+
 test('name initials stay together without swallowing a following sentence', () => {
   assert.deepEqual(splitSentences('Leah W. Marsh signed it. It passed.'), ['Leah W. Marsh signed it.', 'It passed.']);
   assert.deepEqual(splitSentences('J. K. Rivera wrote it.'), ['J. K. Rivera wrote it.']);
